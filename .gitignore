@@ -3,3 +3,4 @@ endomondoHR*
 *.venv
 *__pycache__
 tu_dataset
+tuHR_chunks/

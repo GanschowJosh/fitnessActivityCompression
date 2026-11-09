@@ -9,10 +9,10 @@ class Workout:
   sport: str
 
   # compressable/time-series data  
-  altitude: list[float]
-  heart_rate: list[int]
-  timestamp: list[int]
-  coordinate: list[tuple[float, float]]
+  altitude: list[float | None]
+  heart_rate: list[int | None]
+  timestamp: list[int | float | None]
+  coordinate: list[tuple[float | None, float | None]]
 
   initial_size: float = field(init=False)
 
