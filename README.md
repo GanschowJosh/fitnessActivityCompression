@@ -1,2 +1,21 @@
 # CSC705 Project
-Test readme
+
+Fitness time-series compression experiments using Endomondo and University of Twente running data.
+
+Run `python convert_tu.py` to convert the TCX files in `tu_dataset/Data` to
+`tuHR_chunks/tuHR_0001.json`. Input and output paths are set at the bottom of
+`convert_tu.py`.
+
+Set `chunk_dir` in `main.py` to `./endomondoHR_chunks` or `./tuHR_chunks`, then run:
+
+```powershell
+python main.py
+```
+
+Both datasets use the same JSON fields for workout ID, user ID, sport, altitude, heart rate, timestamps, latitude, and longitude. `loader.py` loads these into `Workout` objects.
+
+The TU conversion keeps all trackpoints in their original order, including duplicate timestamps. Missing readings become JSON `null` (Python `None`). Timestamps are Unix seconds, including fractional seconds where present.
+
+`Workout` also has optional fields for distance, speed, cadence, power, lap numbers, and original timestamp strings (`timestamp_iso`). A field is `None` when absent from the record; missing readings within an array are also `None`. All arrays must have the same number of samples. IMU CSV files are not converted.
+
+TU participant and session labels come from folder names because some filenames do not match. Workout IDs are `participant * 10 + session`, where session is 1 for 5K, 2 for END, and 3 for INT. IDs are unique within TU.
