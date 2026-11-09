@@ -17,7 +17,8 @@ if __name__ == '__main__':
   chunk_dir = './endomondoHR_chunks'
   for i,chunk in enumerate(parse_all(chunk_dir)):
     print(f'parsed chunk {i}')
-    for algo_name, algo in test_algorithms.items():
-      print(f'running algorithm {algo_name} on chunk {i}')
-      algo(chunk)
-      print(f'done running')
+    for j,workout in enumerate(chunk):
+      for algo_name, algo in test_algorithms.items():
+        print(f'running algorithm {algo_name} on chunk {i}, workout {j}')
+        algo(workout)
+        print(f'done running')
