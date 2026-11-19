@@ -24,7 +24,13 @@ version divides each channel's error by its limit, then checks that the
 sum of the squares of those scaled errors is at most 1. A zero limit
 requires an exact match for that channel.
 
-Each executable takes an input path, an output path, and the four error limits.
+`per_channel_dltc(workout, epsilon=...)` uses the same default tolerances,
+timestamp boundaries, and zero-based index format. It runs Direct Lightweight
+Temporal Compression (DLTC) independently on altitude, heart rate, latitude,
+and longitude, then returns the sorted union of the retained indices. The
+tolerances apply to each channel's own DLTC segments. [Klus et al., 2021](https://doi.org/10.1109/LSENS.2021.3051809)
+
+Each MD-LTC executable takes an input path, an output path, and the four error limits.
 The input starts with the sample count, followed by space-separated rows of
 timestamp, altitude, heart rate, latitude, and longitude. Use `nan` for missing
 values. The output has one index per line.
