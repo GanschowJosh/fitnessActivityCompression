@@ -14,6 +14,13 @@ python main.py
 
 Both datasets use the same JSON fields for workout ID, user ID, sport, altitude, heart rate, timestamps, latitude, and longitude. `loader.py` loads these into `Workout` objects.
 
+The loader drops workouts when any core signal (altitude, heart rate, timestamp,
+or coordinate) is more than 20% null, more than 2% of timestamp spacings are
+non-positive, or more than 10% of positive spacings are over three times the
+workout's median spacing. These defaults can be changed with
+`WorkoutQualityCriteria`; pass `None` as the quality criteria to `parse_all` or
+`parse_workouts` to disable filtering.
+
 The TU conversion keeps all trackpoints in their original order, including duplicate timestamps. Missing readings become JSON `null` (Python `None`). Timestamps are Unix seconds, including fractional seconds where present.
 
 `Workout` also has optional fields for distance, speed, cadence, power, lap numbers, and original timestamp strings (`timestamp_iso`). A field is `None` when absent from the record; missing readings within an array are also `None`. All arrays must have the same number of samples. IMU CSV files are not converted.
