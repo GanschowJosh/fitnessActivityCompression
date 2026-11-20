@@ -3,13 +3,12 @@ from collections.abc import Callable
 from loader import parse_all,Workout
 
 #algos
-from algos import md_ltc_euclid, md_ltc_norm, per_channel_dltc, trajic, uniform
+from algos import md_ltc_euclid, md_ltc_norm, per_channel_dltc, uniform
 
 test_algorithms: dict[str, Callable[[Workout], list]] = {
   'md_ltc_euclid': md_ltc_euclid,
   'md_ltc_norm': md_ltc_norm,
   'per_channel_dltc': per_channel_dltc,
-  'trajic': trajic,
   'uniform': uniform,
 }
 
