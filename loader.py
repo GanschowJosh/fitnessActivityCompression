@@ -11,6 +11,7 @@ class WorkoutQualityCriteria:
   max_nonpositive_spacing_fraction: float = 0.02
   max_large_gap_fraction: float = 0.10
   large_gap_multiplier: float = 3.0
+  max_duration_seconds: float = 5 * 3600
 
 @dataclass
 class Workout:
@@ -73,6 +74,10 @@ def quality_issues(workout: Workout, criteria: WorkoutQualityCriteria = DEFAULT_
   if len(valid_timestamps) < 2:
     issues.append('fewer than two valid timestamps')
     return issues
+
+  duration = max(valid_timestamps) - min(valid_timestamps)
+  if duration > criteria.max_duration_seconds:
+    issues.append(f'workout duration of {duration / 3600:g} hours exceeds {criteria.max_duration_seconds / 3600:g} hours')
 
   spacings = [current-previous for previous,current in zip(valid_timestamps,valid_timestamps[1:])]
   nonpositive_fraction = sum(spacing <= 0 for spacing in spacings) / len(spacings)

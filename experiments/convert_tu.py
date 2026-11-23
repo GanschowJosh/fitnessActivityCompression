@@ -1,3 +1,4 @@
+import argparse
 from datetime import datetime
 import json
 from pathlib import Path
@@ -55,14 +56,23 @@ def read_recording(path: Path, data_dir: Path) -> dict:
   return record
 
 
-input_path = Path('tu_dataset/Data')
-output_dir = Path('tuHR_chunks')
-output_dir.mkdir(exist_ok=True)
+def main():
+  parser = argparse.ArgumentParser(description='Convert University of Twente TCX workouts to a JSON chunk.')
+  parser.add_argument('--input-dir', type=Path, default=Path('tu_dataset/Data'))
+  parser.add_argument('--output-dir', type=Path, default=Path('tuHR_chunks'))
+  args = parser.parse_args()
 
-files = sorted(input_path.rglob('*.tcx'))
-records = [read_recording(path, input_path) for path in files]
-output_path = output_dir / 'tuHR_0001.json'
-with output_path.open('w', encoding='utf-8') as output:
-  json.dump(records, output, allow_nan=False)
-  output.write('\n')
-print(f'Wrote {len(records)} workouts, {sum(len(r["timestamp"]) for r in records)} points to {output_path}')
+  files = sorted(args.input_dir.rglob('*.tcx'))
+  if not files:
+    parser.error(f'no TCX workouts found in {args.input_dir}')
+  records = [read_recording(path, args.input_dir) for path in files]
+  args.output_dir.mkdir(parents=True, exist_ok=True)
+  output_path = args.output_dir / 'tuHR_0001.json'
+  with output_path.open('w', encoding='utf-8') as output:
+    json.dump(records, output, allow_nan=False)
+    output.write('\n')
+  print(f'Wrote {len(records)} workouts, {sum(len(r["timestamp"]) for r in records)} points to {output_path}')
+
+
+if __name__ == '__main__':
+  main()

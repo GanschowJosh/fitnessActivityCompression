@@ -1,51 +1,52 @@
-# CSC705 Project
+# CSC705 workout downsampling project
 
-Fitness time-series compression experiments using Endomondo and University of Twente running data.
+This project asks how much workout data we can drop and still recover useful information about the workout. We tested whether the same small set of samples can preserve speed, heart rate, and the GPS route on Endomondo and University of Twente (TU) data.
 
-Run `python convert_tu.py` to convert the TCX files in `tu_dataset/Data` to
-`tuHR_chunks/tuHR_0001.json`. Input and output paths are set at the bottom of
-`convert_tu.py`.
+The commands and data preparation steps are in the
+[experiment guide](experiments/README.md).
 
-Run `make` to build both MD-LTC executables. Set `chunk_dir` in
-`main.py` to `./endomondoHR_chunks` or `./tuHR_chunks`, then run:
+## What the algorithms do
 
-```powershell
-python main.py
-```
+A **sample** is one point in a workout. It has a timestamp and may contain readings such as speed, heart rate, altitude, and GPS position. Every algorithm returns the positions of the samples it keeps in the original list. The first position is `0`. We apply the same list of positions to every signal.
 
-`md_ltc_norm(workout)` and `md_ltc_euclid(workout)` return zero-based indices
-into the original workout. The default error limits are 1 m for altitude,
-1 bpm for heart rate, and 0.00001 degrees each for latitude and longitude.
-Pass an `epsilon` tuple in that order to change them. Samples with missing readings are kept. Missing
-readings and duplicate or backward timestamps break the series.
+To see what was lost, we fill each gap between retained samples with a straight line. A point halfway through the time gap gets a value halfway between the two retained readings. This works with uneven sampling because the calculation uses timestamps. **Retention** is the share of samples kept. At 20% retention, the algorithm keeps roughly one point in five.
 
-The infinity-norm version checks each channel separately. The Euclidean
-version divides each channel's error by its limit, then checks that the
-sum of the squares of those scaled errors is at most 1. A zero limit
-requires an exact match for that channel.
+### The four baselines
 
-`per_channel_dltc(workout, epsilon=...)` uses the same default tolerances,
-timestamp boundaries, and zero-based index format. It runs Direct Lightweight
-Temporal Compression (DLTC) independently on altitude, heart rate, latitude,
-and longitude, then returns the sorted union of the retained indices. The
-tolerances apply to each channel's own DLTC segments. [Klus et al., 2021](https://doi.org/10.1109/LSENS.2021.3051809)
+| Method | How it decides what to keep |
+|---|---|
+| Uniform | Keep every fifth sample by default. Always keep the first and last. |
+| MD-LTC infinity norm | Check altitude, heart rate, latitude, and longitude against separate error limits. A proposed segment must fit within each limit. |
+| MD-LTC Euclidean | Divide each channel's error by its limit and combine the scaled errors into one score. A proposed segment must fit within that combined limit. |
+| Per-channel DLTC | Run the simpler DLTC method on the four channels separately. Keep any sample selected by at least one channel. |
 
-Each MD-LTC executable takes an input path, an output path, and the four error limits.
-The input starts with the sample count, followed by space-separated rows of
-timestamp, altitude, heart rate, latitude, and longitude. Use `nan` for missing
-values. The output has one index per line.
+The three error-based baselines use default limits of 1 m for altitude, 1 bpm for heart rate, and 0.00001 degrees for each GPS coordinate. They preserve rows with missing core readings and break the series at missing readings or non-increasing timestamps. The DLTC limits apply to each channel's own segments. The MD-LTC implementations run as small C programs called from Python. The per-channel method is based on Direct Lightweight Temporal Compression.
+[Klus et al., 2021](https://doi.org/10.1109/LSENS.2021.3051809)
 
-Both datasets use the same JSON fields for workout ID, user ID, sport, altitude, heart rate, timestamps, latitude, and longitude. `loader.py` loads these into `Workout` objects.
+### The two speed and heart-rate methods
 
-The loader drops workouts when any core signal (altitude, heart rate, timestamp,
-or coordinate) is more than 20% null, more than 2% of timestamp spacings are
-non-positive, or more than 10% of positive spacings are over three times the
-workout's median spacing. These defaults can be changed with
-`WorkoutQualityCriteria`; pass `None` as the quality criteria to `parse_all` or
-`parse_workouts` to disable filtering.
+Both methods estimate what a skipped sample would look like if its speed and heart rate were reconstructed from two endpoints. They divide each error by its own scale, square it, and add the two. The scales let speeds and heart rates with different units contribute to one score. For example, a speed error of 3.6 with `speed_scale=3.6` contributes 1 before weighting.
 
-The TU conversion keeps all trackpoints in their original order, including duplicate timestamps. Missing readings become JSON `null` (Python `None`). Timestamps are Unix seconds, including fractional seconds where present.
+The score gets extra weight when a speed increase is followed by a heart-rate increase, or when both decrease. The method compares the time-weighted average in the 15 seconds before a point with the average in the 15 seconds after it. It divides each change by its signal scale and caps it between −1 and 1. It uses a 20-second HR lag by default and applies the boost near both ends of the paired change. A window that falls outside the workout contributes zero change.
+Setting `boost=0` gives every sample equal weight.
 
-`Workout` also has optional fields for distance, speed, cadence, power, lap numbers, and original timestamp strings (`timestamp_iso`). A field is `None` when absent from the record; missing readings within an array are also `None`. All arrays must have the same number of samples. IMU CSV files are not converted.
+- **Greedy** takes a fixed sample budget. It starts with all points and repeatedly removes the one whose removal adds the least total error. It scores every original point between the affected endpoints, including points removed in earlier steps. It gives points with wider time spacing more influence. A priority queue tracks the next removal, and running sums let it score a segment quickly. It stops at exactly the requested count and keeps both ends.
+- **Threshold** makes one pass through the workout. For each point, it draws a line from the last retained point to the next original point. It keeps the current point if its score exceeds `theta`. A higher threshold usually keeps fewer points. Later removals can change the final interpolation, so a point skipped early can end up with more error than the threshold.
 
-TU participant and session labels come from folder names because some filenames do not match. Workout IDs are `participant * 10 + session`, where session is 1 for 5K, 2 for END, and 3 for INT. IDs are unique within TU.
+### The GPS extensions
+
+Speed and heart rate can stay steady while the runner turns. A selector that uses those two readings alone can drop the turn, and the reconstructed route can cut across the corner. We added GPS to both methods in a separate experiment. This brought the total to eight selectors.
+
+The GPS versions convert latitude and longitude to local east/north meters. They compare the recorded position to the position on the time-based straight line. They divide that distance by `gps_scale`, square it, multiply by `beta`, and add it to the speed–HR score. The GPS term has its own weight. Larger `beta` values give the route more influence, and `beta=0` gives the original selection. The GPS scale defaults to 10 m.
+
+## How we measure reconstruction
+
+| Measure | What it tells us |
+|---|---|
+| Actual retention | The number of retained samples divided by the number of original samples. |
+| Speed, HR, and GPS MAE | The average size of the reconstruction error. GPS MAE is a distance in meters. Time weighting gives samples with wider spacing more influence. |
+| RMSE | A reconstruction score that gives large mistakes more influence. |
+| Bout overlap | How much the original and reconstructed fast periods overlap, divided by the time covered by either set of periods. A bout lasts at least 15 seconds by default and stays at or above `bout_speed`. |
+| HR-response error | How much the reconstruction changes the HR rise or fall around a bout. We compare a 15-second pre-bout average with a 15-second average starting after the lag. |
+
+`bout_speed` sets the cutoff for evaluation. `speed_scale` controls how strongly speed affects sample selection. Both take the units of the dataset's speed field.
