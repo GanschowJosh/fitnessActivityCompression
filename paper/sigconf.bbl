@@ -1,0 +1,334 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{21}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{} and \showURL{}.  The latter two
+%%% do not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showURL}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showURL #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[Culman et~al\mbox{.}(2020)]%
+        {s20010310}
+\bibfield{author}{\bibinfo{person}{Cristian Culman}, \bibinfo{person}{Samaneh
+  Aminikhanghahi}, {and} \bibinfo{person}{Diane~J. Cook}.}
+  \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Easing Power Consumption of Wearable Activity
+  Monitoring with Change Point Detection}.
+\newblock \bibinfo{journal}{\emph{Sensors}} \bibinfo{volume}{20},
+  \bibinfo{number}{1}, Article \bibinfo{articleno}{310} (\bibinfo{year}{2020}),
+  \bibinfo{numpages}{18}~pages.
+\newblock
+\href{https://doi.org/10.3390/s20010310}{doi:\nolinkurl{10.3390/s20010310}}
+
+
+\bibitem[de-la Fuente-Robles et~al\mbox{.}(2022)]%
+        {delaFuenteRobles2022}
+\bibfield{author}{\bibinfo{person}{Yolanda-Mar{\'i}a de-la Fuente-Robles},
+  \bibinfo{person}{Adri{\'a}n-Jes{\'u}s Ricoy-Cano},
+  \bibinfo{person}{Antonio-Pedro Alb{\'i}n-Rodr{\'i}guez},
+  \bibinfo{person}{Jos{\'e}~Luis L{\'o}pez-Ruiz}, {and}
+  \bibinfo{person}{Macarena Espinilla-Est{\'e}vez}.}
+  \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{Past, Present and Future of Research on Wearable
+  Technologies for Healthcare: A Bibliometric Analysis Using Scopus}.
+\newblock \bibinfo{journal}{\emph{Sensors}} \bibinfo{volume}{22},
+  \bibinfo{number}{22} (\bibinfo{year}{2022}), \bibinfo{pages}{8599}.
+\newblock
+\href{https://doi.org/10.3390/s22228599}{doi:\nolinkurl{10.3390/s22228599}}
+
+
+\bibitem[Douglas and Peucker(1973)]%
+        {douglas1973algorithms}
+\bibfield{author}{\bibinfo{person}{David~H. Douglas} {and}
+  \bibinfo{person}{Thomas~K. Peucker}.} \bibinfo{year}{1973}\natexlab{}.
+\newblock \showarticletitle{Algorithms for the Reduction of the Number of
+  Points Required to Represent a Digitized Line or Its Caricature}.
+\newblock \bibinfo{journal}{\emph{Cartographica}} \bibinfo{volume}{10},
+  \bibinfo{number}{2} (\bibinfo{year}{1973}), \bibinfo{pages}{112--122}.
+\newblock
+\href{https://doi.org/10.3138/FM57-6770-U75U-7727}{doi:\nolinkurl{10.3138/FM57-6770-U75U-7727}}
+
+
+\bibitem[Ferguson et~al\mbox{.}(2022)]%
+        {ferguson2022effectiveness}
+\bibfield{author}{\bibinfo{person}{Ty Ferguson}, \bibinfo{person}{Tim Olds},
+  \bibinfo{person}{Rachel Curtis}, \bibinfo{person}{Hollie Blake},
+  \bibinfo{person}{Alyson~J. Crozier}, \bibinfo{person}{Katherine Dankiw},
+  \bibinfo{person}{Dorothea Dumuid}, \bibinfo{person}{Daria Kasai},
+  \bibinfo{person}{Ellen O'Connor}, \bibinfo{person}{Rosa Virgara}, {and}
+  \bibinfo{person}{Carol Maher}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{Effectiveness of Wearable Activity Trackers to
+  Increase Physical Activity and Improve Health: A Systematic Review of
+  Systematic Reviews and Meta-Analyses}.
+\newblock \bibinfo{journal}{\emph{The Lancet Digital Health}}
+  \bibinfo{volume}{4}, \bibinfo{number}{8} (\bibinfo{year}{2022}),
+  \bibinfo{pages}{e615--e626}.
+\newblock
+\href{https://doi.org/10.1016/S2589-7500(22)00111-X}{doi:\nolinkurl{10.1016/S2589-7500(22)00111-X}}
+
+
+\bibitem[Haridas et~al\mbox{.}(2026)]%
+        {haridas2026increasing}
+\bibfield{author}{\bibinfo{person}{Chinmay Haridas},
+  \bibinfo{person}{Alexandra~L. Potter}, \bibinfo{person}{Deepti Srinivasan},
+  \bibinfo{person}{Timothy Hwang}, \bibinfo{person}{Kenneth~P. Seastedt},
+  \bibinfo{person}{Tomas~G. Neilan}, \bibinfo{person}{Tom~C. Nguyen},
+  \bibinfo{person}{Hang Lee}, \bibinfo{person}{Xiao Li}, {and}
+  \bibinfo{person}{Chi-Fu~Jeffrey Yang}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{Increasing Use of Wearable Devices for Health or
+  Activity Tracking Among Adults with Chronic Diseases in the US}.
+\newblock \bibinfo{journal}{\emph{Journal of the American College of Surgeons}}
+  \bibinfo{volume}{242}, \bibinfo{number}{6} (\bibinfo{date}{June}
+  \bibinfo{year}{2026}), \bibinfo{pages}{1580--1590}.
+\newblock
+\href{https://doi.org/10.1097/XCS.0000000000001746}{doi:\nolinkurl{10.1097/XCS.0000000000001746}}
+
+
+\bibitem[Hou et~al\mbox{.}(2026)]%
+        {asi9010025}
+\bibfield{author}{\bibinfo{person}{Jie Hou}, \bibinfo{person}{Xiaoxuan Huang},
+  \bibinfo{person}{Jianping Tan}, \bibinfo{person}{Jianqiao Liu},
+  \bibinfo{person}{Xiaojie Jia}, {and} \bibinfo{person}{Ruining Xie}.}
+  \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{Semantic Segmentation-Based and Task-Aware Elastic
+  Compression of Sequential Data for Aluminum Heating Furnaces}.
+\newblock \bibinfo{journal}{\emph{Applied System Innovation}}
+  \bibinfo{volume}{9}, \bibinfo{number}{1}, Article \bibinfo{articleno}{25}
+  (\bibinfo{year}{2026}), \bibinfo{numpages}{21}~pages.
+\newblock
+\href{https://doi.org/10.3390/asi9010025}{doi:\nolinkurl{10.3390/asi9010025}}
+
+
+\bibitem[Keogh et~al\mbox{.}(2001)]%
+        {keogh2001online}
+\bibfield{author}{\bibinfo{person}{Eamonn Keogh}, \bibinfo{person}{Selina Chu},
+  \bibinfo{person}{David Hart}, {and} \bibinfo{person}{Michael Pazzani}.}
+  \bibinfo{year}{2001}\natexlab{}.
+\newblock \showarticletitle{An Online Algorithm for Segmenting Time Series}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 2001 IEEE International
+  Conference on Data Mining}}. \bibinfo{publisher}{IEEE},
+  \bibinfo{pages}{289--296}.
+\newblock
+\href{https://doi.org/10.1109/ICDM.2001.989531}{doi:\nolinkurl{10.1109/ICDM.2001.989531}}
+
+
+\bibitem[Klus et~al\mbox{.}(2021)]%
+        {klus}
+\bibfield{author}{\bibinfo{person}{Lubomir Klus}, \bibinfo{person}{Roman Klus},
+  \bibinfo{person}{Elena~Simona Lohan}, \bibinfo{person}{Carlos Granell},
+  \bibinfo{person}{Jukka Talvitie}, \bibinfo{person}{Mikko Valkama}, {and}
+  \bibinfo{person}{Jari Nurmi}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Direct Lightweight Temporal Compression for
+  Wearable Sensor Data}.
+\newblock \bibinfo{journal}{\emph{IEEE Sensors Letters}} \bibinfo{volume}{5},
+  \bibinfo{number}{2} (\bibinfo{year}{2021}), \bibinfo{pages}{1--4}.
+\newblock
+\href{https://doi.org/10.1109/LSENS.2021.3051809}{doi:\nolinkurl{10.1109/LSENS.2021.3051809}}
+
+
+\bibitem[Lalouani et~al\mbox{.}(2021)]%
+        {LALOUANI2021100208}
+\bibfield{author}{\bibinfo{person}{Wassila Lalouani}, \bibinfo{person}{Mohamed
+  Younis}, \bibinfo{person}{Ian White-Gittens}, \bibinfo{person}{Roland~N.
+  Emokpae, Jr.}, {and} \bibinfo{person}{Lloyd~E. Emokpae}.}
+  \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Energy-Efficient Collection of Wearable Sensor Data
+  Through Predictive Sampling}.
+\newblock \bibinfo{journal}{\emph{Smart Health}}  \bibinfo{volume}{21}, Article
+  \bibinfo{articleno}{100208} (\bibinfo{year}{2021}),
+  \bibinfo{numpages}{13}~pages.
+\newblock
+\href{https://doi.org/10.1016/j.smhl.2021.100208}{doi:\nolinkurl{10.1016/j.smhl.2021.100208}}
+
+
+\bibitem[Li et~al\mbox{.}(2018)]%
+        {li2018multidimensional}
+\bibfield{author}{\bibinfo{person}{Bo Li}, \bibinfo{person}{Omid Sarbishei},
+  \bibinfo{person}{Hosein Nourani}, {and} \bibinfo{person}{Tristan Glatard}.}
+  \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{A Multi-Dimensional Extension of the Lightweight
+  Temporal Compression Method}. In \bibinfo{booktitle}{\emph{2018 IEEE
+  International Conference on Big Data}}. \bibinfo{publisher}{IEEE},
+  \bibinfo{address}{Piscataway, NJ, USA}, \bibinfo{pages}{2918--2923}.
+\newblock
+\href{https://doi.org/10.1109/BigData.2018.8621946}{doi:\nolinkurl{10.1109/BigData.2018.8621946}}
+
+
+\bibitem[Meratnia and de~By(2004)]%
+        {meratnia2004spatiotemporal}
+\bibfield{author}{\bibinfo{person}{Nirvana Meratnia} {and}
+  \bibinfo{person}{Rolf~A. de By}.} \bibinfo{year}{2004}\natexlab{}.
+\newblock \showarticletitle{Spatiotemporal Compression Techniques for Moving
+  Point Objects}. In \bibinfo{booktitle}{\emph{Advances in Database
+  Technology---EDBT 2004}}. \bibinfo{publisher}{Springer},
+  \bibinfo{pages}{765--782}.
+\newblock
+\href{https://doi.org/10.1007/978-3-540-24741-8_44}{doi:\nolinkurl{10.1007/978-3-540-24741-8_44}}
+
+
+\bibitem[Mesin(2016)]%
+        {MESIN2016223}
+\bibfield{author}{\bibinfo{person}{Luca Mesin}.}
+  \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{A Neural Algorithm for the Non-Uniform and Adaptive
+  Sampling of Biomedical Data}.
+\newblock \bibinfo{journal}{\emph{Computers in Biology and Medicine}}
+  \bibinfo{volume}{71} (\bibinfo{year}{2016}), \bibinfo{pages}{223--230}.
+\newblock
+\href{https://doi.org/10.1016/j.compbiomed.2016.02.004}{doi:\nolinkurl{10.1016/j.compbiomed.2016.02.004}}
+
+
+\bibitem[Muckell et~al\mbox{.}(2010)]%
+        {10.1145/1869790.1869847}
+\bibfield{author}{\bibinfo{person}{Jonathan Muckell},
+  \bibinfo{person}{Jeong-Hyon Hwang}, \bibinfo{person}{Catherine~T. Lawson},
+  {and} \bibinfo{person}{S.~S. Ravi}.} \bibinfo{year}{2010}\natexlab{}.
+\newblock \showarticletitle{Algorithms for Compressing {GPS} Trajectory Data:
+  An Empirical Evaluation}. In \bibinfo{booktitle}{\emph{Proceedings of the
+  18th SIGSPATIAL International Conference on Advances in Geographic
+  Information Systems}}. \bibinfo{publisher}{ACM}, \bibinfo{address}{New York,
+  NY, USA}, \bibinfo{pages}{402--405}.
+\newblock
+\href{https://doi.org/10.1145/1869790.1869847}{doi:\nolinkurl{10.1145/1869790.1869847}}
+
+
+\bibitem[Muckell et~al\mbox{.}(2014)]%
+        {muckell2014}
+\bibfield{author}{\bibinfo{person}{Jonathan Muckell}, \bibinfo{person}{Jr.
+  Olsen, Paul~W.}, \bibinfo{person}{Jeong-Hyon Hwang},
+  \bibinfo{person}{Catherine~T. Lawson}, {and} \bibinfo{person}{S.~S. Ravi}.}
+  \bibinfo{year}{2014}\natexlab{}.
+\newblock \showarticletitle{Compression of Trajectory Data: A Comprehensive
+  Evaluation and New Approach}.
+\newblock \bibinfo{journal}{\emph{GeoInformatica}} \bibinfo{volume}{18},
+  \bibinfo{number}{3} (\bibinfo{year}{2014}), \bibinfo{pages}{435--460}.
+\newblock
+\href{https://doi.org/10.1007/s10707-013-0184-0}{doi:\nolinkurl{10.1007/s10707-013-0184-0}}
+
+
+\bibitem[Ni et~al\mbox{.}(2019)]%
+        {fitRecDataset}
+\bibfield{author}{\bibinfo{person}{Jianmo Ni}, \bibinfo{person}{Larry
+  Muhlstein}, {and} \bibinfo{person}{Julian~J. McAuley}.}
+  \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Modeling Heart Rate and Activity Data for
+  Personalized Fitness Recommendation}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 2019 World Wide Web
+  Conference}}. \bibinfo{publisher}{ACM}, \bibinfo{address}{New York, NY, USA},
+  \bibinfo{pages}{1343--1353}.
+\newblock
+\href{https://doi.org/10.1145/3308558.3313643}{doi:\nolinkurl{10.1145/3308558.3313643}}
+
+
+\bibitem[Nibali and He(2015)]%
+        {trajic}
+\bibfield{author}{\bibinfo{person}{Aiden Nibali} {and} \bibinfo{person}{Zhen
+  He}.} \bibinfo{year}{2015}\natexlab{}.
+\newblock \showarticletitle{Trajic: An Effective Compression System for
+  Trajectory Data}.
+\newblock \bibinfo{journal}{\emph{IEEE Transactions on Knowledge and Data
+  Engineering}} \bibinfo{volume}{27}, \bibinfo{number}{11}
+  (\bibinfo{year}{2015}), \bibinfo{pages}{3138--3151}.
+\newblock
+\href{https://doi.org/10.1109/TKDE.2015.2436932}{doi:\nolinkurl{10.1109/TKDE.2015.2436932}}
+
+
+\bibitem[Piwek et~al\mbox{.}(2016)]%
+        {Piwek2016TheRO}
+\bibfield{author}{\bibinfo{person}{Lukasz Piwek}, \bibinfo{person}{David~A.
+  Ellis}, \bibinfo{person}{Sally Andrews}, {and} \bibinfo{person}{Adam
+  Joinson}.} \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{The Rise of Consumer Health Wearables: Promises and
+  Barriers}.
+\newblock \bibinfo{journal}{\emph{PLOS Medicine}} \bibinfo{volume}{13},
+  \bibinfo{number}{2}, Article \bibinfo{articleno}{e1001953}
+  (\bibinfo{year}{2016}), \bibinfo{numpages}{9}~pages.
+\newblock
+\href{https://doi.org/10.1371/journal.pmed.1001953}{doi:\nolinkurl{10.1371/journal.pmed.1001953}}
+
+
+\bibitem[Richter et~al\mbox{.}(2012)]%
+        {richter2012semantic}
+\bibfield{author}{\bibinfo{person}{Kai-Florian Richter}, \bibinfo{person}{Falko
+  Schmid}, {and} \bibinfo{person}{Patrick Laube}.}
+  \bibinfo{year}{2012}\natexlab{}.
+\newblock \showarticletitle{Semantic Trajectory Compression: Representing Urban
+  Movement in a Nutshell}.
+\newblock \bibinfo{journal}{\emph{Journal of Spatial Information Science}}
+  \bibinfo{number}{4} (\bibinfo{year}{2012}), \bibinfo{pages}{3--30}.
+\newblock
+\href{https://doi.org/10.5311/JOSIS.2012.4.62}{doi:\nolinkurl{10.5311/JOSIS.2012.4.62}}
+
+
+\bibitem[Schoellhammer et~al\mbox{.}(2004)]%
+        {schoellhammer2004lightweight}
+\bibfield{author}{\bibinfo{person}{Tom Schoellhammer}, \bibinfo{person}{Ben
+  Greenstein}, \bibinfo{person}{Eric Osterweil}, \bibinfo{person}{Michael
+  Wimbrow}, {and} \bibinfo{person}{Deborah Estrin}.}
+  \bibinfo{year}{2004}\natexlab{}.
+\newblock \showarticletitle{Lightweight Temporal Compression of Microclimate
+  Datasets}. In \bibinfo{booktitle}{\emph{Proceedings of the 29th Annual IEEE
+  International Conference on Local Computer Networks}}.
+  \bibinfo{publisher}{IEEE}.
+\newblock
+\href{https://doi.org/10.1109/LCN.2004.72}{doi:\nolinkurl{10.1109/LCN.2004.72}}
+
+
+\bibitem[Visvalingam and Whyatt(1993)]%
+        {visvalingam1993}
+\bibfield{author}{\bibinfo{person}{M. Visvalingam} {and} \bibinfo{person}{J.~D.
+  Whyatt}.} \bibinfo{year}{1993}\natexlab{}.
+\newblock \showarticletitle{Line Generalisation by Repeated Elimination of
+  Points}.
+\newblock \bibinfo{journal}{\emph{The Cartographic Journal}}
+  \bibinfo{volume}{30}, \bibinfo{number}{1} (\bibinfo{year}{1993}),
+  \bibinfo{pages}{46--51}.
+\newblock
+\href{https://doi.org/10.1179/000870493786962263}{doi:\nolinkurl{10.1179/000870493786962263}}
+
+
+\bibitem[Zhou et~al\mbox{.}(2024)]%
+        {ijgi13060212}
+\bibfield{author}{\bibinfo{person}{Yan Zhou}, \bibinfo{person}{Yunhan Zhang},
+  \bibinfo{person}{Fangfang Zhang}, \bibinfo{person}{Yeting Zhang}, {and}
+  \bibinfo{person}{Xiaodi Wang}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Trajectory Compression with Spatio-Temporal
+  Semantic Constraints}.
+\newblock \bibinfo{journal}{\emph{ISPRS International Journal of
+  Geo-Information}} \bibinfo{volume}{13}, \bibinfo{number}{6}, Article
+  \bibinfo{articleno}{212} (\bibinfo{year}{2024}),
+  \bibinfo{numpages}{20}~pages.
+\newblock
+\href{https://doi.org/10.3390/ijgi13060212}{doi:\nolinkurl{10.3390/ijgi13060212}}
+
+
+\end{thebibliography}

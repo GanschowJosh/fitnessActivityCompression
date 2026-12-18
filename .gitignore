@@ -9,3 +9,5 @@ tuHR_chunks/
 /repos
 /experiments/legacy
 /experiments/results
+*~
+/tests

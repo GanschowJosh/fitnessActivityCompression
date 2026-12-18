@@ -1,0 +1,497 @@
+
+\documentclass[sigconf,nonacm]{acmart}
+
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+
+\newcommand{\workoutlegend}[1]{%
+  \tikz[baseline=-0.5ex]{\draw[workout curve #1] (0,0) -- (0.45,0);}~}
+
+\begin{document}
+
+
+\title{Semantic Feature Preservation in Multivariate Fitness Activity Compression}
+
+
+\author{Joshua Ganschow}
+\email{joshua.ganschow@trojans.dsu.edu}
+\orcid{0009-0008-3972-0677}
+\affiliation{%
+  \institution{Dakota State University}
+  \city{Madison}
+  \state{South Dakota}
+  \country{USA}
+}
+
+\author{Luka Ernesti}
+\email{luka.ernesti@trojans.dsu.edu}
+\affiliation{%
+  \institution{Dakota State University}
+  \city{Madison}
+  \state{South Dakota}
+  \country{USA}
+}
+
+
+\begin{abstract}
+  Compressing a fitness activity can result in a loss of semantic information of the various aspects of the activity; specifically, sustained changes in effort and accompanying heart rate (HR) response. We propose an offline compression method that downsamples the multivariate series of samples by weighting speed and heart-rate interpolation errors near these changes separated by a time lag and we implement two methods: a fixed-budget greedy removal and threshold-based retention. We calibrated retention thresholds on 768 FitRec running workouts and evaluated five retention targets on 17,519 other workouts from the same dataset. We compare our proposed methods against baselines of uniform downsampling, Multi-Dimensional Lightweight Temporal Compression (MD-LTC) with Euclidean and infinity norms, and per-channel Direct Lightweight Temporal Compression (DLTC) by comparing overlap of bouts of sustained effort. Targeting 20\% retention, our greedy method without a GPS term achieved 85.23\% bout overlap versus 76.68\% for Euclidean MD-LTC and reduced response error by 0.55\,bpm when considering only bouts recovered by both methods. Adding a GPS term to greedy reduced position mean absolute error (MAE) from 19.41 to 3.25 meters, with bout overlap of 79.19\%. Removing the lagged importance weights had little effect on bout overlap but increased HR-response MAE by 0.042 bpm on bouts matched by both versions. We discuss the trade-offs between methods and limitations of our approach.
+\end{abstract}
+
+
+\keywords{semantic trajectory compression, multivariate time series compression, wearable sensor data, adaptive sampling}
+
+\maketitle
+
+\section{Introduction}
+Wearable devices can record a runner's or cyclist's position, speed, elevation, and heart rate through a workout. These records support activity tracking and self-monitoring \cite{delaFuenteRobles2022,haridas2026increasing,ferguson2022effectiveness,Piwek2016TheRO}. Retaining fewer samples reduces the amount of data that needs to be stored or transmitted, but it can also lose important information that matters when preserving an activity for performance analysis.
+
+In 2016 roughly 1 in 6 consumers in the United States were using wearable devices \cite{Piwek2016TheRO}. Worldwide shipments of wearable activity tracker has grown by an estimated 1444\% between 2014 and 2020 \cite{ferguson2022effectiveness}. As more people interact with these devices, they are increasingly used to shape fitness and health behavior. As the data these devices provide is used to monitor health, particularly among those managing chronic disease, it is important that compression preserves effort and heart rate so the data remains meaningful and actionable \cite{haridas2026increasing}.
+
+Trajectory compression usually evaluates the accuracy of the recorded path, and wearable adaptive sampling often aims to keep signals predictable or to recognize specific activities. Here, we also want to answer questions about the workout itself--the semantically-important features. When did the athlete hold a faster pace? How did their heart rate respond?
+
+We propose and implement two methods for choosing which samples to keep. One removes points greedily until we hit a target count. The other makes a single pass through the points and removes points with a score below a threshold. Each of these uses speed and heart rate and has a GPS term. We compare them with selected baseline methods at five different compression targets and measure reconstruction error on bouts of effort. We also test the direct effects of the greedy weights and GPS terms in our proposed methods.
+
+The remainder of this paper reviews existing compression methods, describes our proposed algorithms and evaluation
+methodology, presents and discusses the experimental results, and
+concludes with limitations and directions for future work.
+
+\section{Related Work}
+
+Our work looks at three areas of existing research. First, we talk about trajectory and time-series compression. These methods are usually evaluated by how closely the reconstruction follows the original route. Then we discuss adaptive sampling of wearable and biomedical signals, which mostly decide when to take or send a sample while the data is being collected. Finally, we cover methods for semantic and task-aware compression. These methods give extra weight to the parts of the signal that matter for a later task. In each area, we focus on how methods decide which samples to keep.
+
+\subsection{GPS Trajectory Simplification and Encoding}
+
+Douglas and Peucker's line simplification selects points that preserve the geometric shape of a line \cite{douglas1973algorithms}. This method is natural for displaying the shape of a route. However, this does not transfer as naturally to time-series compression because geometric proximity does not constrain where the athlete was at a particular time during the activity--thus a path can look accurate even though its reconstructed timing differs significantly from the original recording. Spatio-temporal compression methods, such as those studied by Meratnia and de By, incorporate time into the approximation \cite{meratnia2004spatiotemporal}. Muckell et al.\ compare GPS compression algorithms and show why both the size of the retained representation and some way to measure distortion is necessary to interpret a method's effectiveness \cite{10.1145/1869790.1869847}. Our evaluation additionally measures how well compression preserves the heart-rate response associated with sustained speed bouts.
+
+Nibali and He propose "Trajic" as a method to compress trajectory data using prediction and delta encoding--including both lossy and lossless mode \cite{trajic}. Their algorithm compresses by changing the representation of the coordinates. Our experiments compare the percentage of original points kept, which measures the budget for reconstructing a signal. Thus, this method is not well-suited to our use case. 
+
+Visvalingam and Whyatt simplify trajectories by repeatedly removing points based on their effective area \cite{visvalingam1993}. Muckell et al.\ use a priority queue in SQUISH-E to remove points based on their contribution to time-synchronized position error \cite{muckell2014}. Our greedy method uses a similar approach to point removal, but evaluates the change in total interpolation error across the segment, including the errors of previously-removed points.
+
+\subsection{Piecewise-Linear Time-Series Compression}
+
+Piecewise-linear approximation represents a multivariate time-series as a collection of segments. Keogh et al.\ describe sliding-window, top-down, and bottom-up segmentation and review how each affects approximation \cite{keogh2001online}. A bottom-up method can reevaluate neighboring segments as it simplifies the full recording, providing us the basis for our use of greedy removal. A forward scan can make decisions with less stored state; motivating our application of the same importance score with a threshold selector. 
+
+Schoellhammer et al.\ created Lightweight Temporal Compression (LTC) for networks with constrained resources \cite{schoellhammer2004lightweight}. Li et al.\ extended LTC to multidimensional data with segmentation across multiple channels and studied versions with infinity and Euclidean norms \cite{li2018multidimensional}. The infinity norm enforces separate limits for each signal channel. The Euclidean norm version can reject a segment even when all the errors are within their limits because it considers their errors evaluated together. Klus et al.\ developed Direct Lightweight Temporal Compression (DLTC) for wearable sensor data \cite{klus} which runs compression for each channel separately and unions the retained points; this can keep a point that is important to just one channel.
+
+These LTC methods serve as our baseline comparisons as they retain a subset of points from the activity. Because they are error-bounded, we calibrate their error thresholds to target specific retention rates for our experiments. From there, we can directly compare their reconstruction error for sustained bouts of effort, as described later.
+
+\subsection{Adaptive Sampling of Wearable Signals}
+
+Mesin proposes a method to predict the behavior of biomedical signals and takes a measurement when the risk of prediction error increases \cite{MESIN2016223}. Lalouani et al.\ use prediction to avoid transmissions and reconstruct measurements that were omitted \cite{LALOUANI2021100208}. Both are methods for reducing measurement or transmission costs associated with predictable signals. They are both online methods; they do not consider a completed series, or activity, to save costs. For our application, the resource we are trying to optimize for is stored space, so these methods are not directly applicable.
+
+Culman et al.\ use change point detection to adapt sampling for recognizing activities \cite{s20010310}. Their work demonstrates how sampling criteria can be determined from the task we are targeting. Attempting to classify an activity as running can tolerate changes to the details of the activity itself, such as the pace profile. Recovering specific bouts within that run requires preserving when the bout started, its duration, and enough heart rate measurements to preserve its response. Our evaluation targets the latter, while Culman's the former.
+
+\subsection{Semantic and Task-Aware Compression}
+
+Semantic compression methods use information relevant to the specific application to decide which parts of the series to preserve. Richter et al.\ analyze urban movement using context from its surroundings \cite{richter2012semantic}. Zhou et al.\ combine Euclidean distance and entropy-based error measurements on trajectory information to select characteristic points to retain \cite{ijgi13060212}. These methods make the retained representation more useful for interpreting movement, but not necessarily the physiological relationship between the movement and the accompanying signal channels after a change in pace we would expect to preserve in a fitness recording.
+
+Hou et al.\ identify stages and anchor points in heating-furnace data and use those anchor points to influence how to compress the recordings from the furnace's sensors based on principal component analysis \cite{asi9010025}. Their method shows how the domain can define the significance of segments of the recording. For fitness data, Ni et al.\ model heart rate together with activity and other contextual information for personalized recommendations \cite{fitRecDataset}. In our method, changes in speed and heart rate help determine which samples to keep. 
+
+\section{Methodology}
+
+\subsection{Problem Formulation}
+
+We represent a fitness activity as a multivariate time series $X=(\mathbf{x}_1,\ldots,\mathbf{x}_n)$ with timestamps $t_1,\ldots,t_n$, where each sample contains measurements such as speed, heart rate, altitude, and GPS position.
+
+We compress an activity by retaining a subset of points, or samples; represented by a set of indices from the series $S\subseteq\{1,\ldots,n\}$, where $1,n\in S$. The retention rate is defined as $\rho=|S|/n$. We reconstruct each recording channel by linear interpolation in time between the retained points.
+
+In addition to minimizing reconstruction error, we want to preserve semantically important features of the activity. For our application, these features are sustained bouts of increased speed and the heart-rate response that follows.
+
+\subsection{Datasets and Eligibility}
+
+We used the raw Endomondo workouts from the FitRec dataset, totaling 253,020 workouts \cite{fitRecDataset}. We focused our analysis on records labelled as \texttt{run}. We required each workout to have at least two valid timestamps, a duration of at most five hours, finite and strictly increasing timestamps, finite speed and heart rate measurements, and valid GPS coordinates at every sample. Additionally, we require that no more than 10\% of positive timestamp spacing exceed three times the median positive spacing.
+
+With these requirements, we were left with 18,287 workouts, of which 768 were set aside for calibrating error thresholds. All methods used the same remaining 17,519 workouts at each of the retention targets. 
+
+FitRec lists recorded speed in mph \cite{fitRecDataset}. In a check of our files, recorded speeds were about 3.61 times the speed calculated by the GPS deltas in m/s. We therefore treated recorded speeds as km/h. If it were in mph, we would expect a $\approx 2.24$ multiplier.
+
+
+\subsection{Importance-Based Selection}
+\label{sec:method}
+
+Let $v_i$ and $h_i$ denote the recorded speed and heart rate of point $i$, respectively.
+
+\paragraph{Lagged speed--heart-rate weight}
+
+We normalize speed and HR by $s_v=3.6$ in the source speed units and $s_h=10$\,bpm, respectively. For either signal $x$, let $\bar{x}(a,b)$ be its time average over the interval $[a,b]$, using linear interpolation between samples. To measure the change at time $u$ we subtract the previous window's average from the following window's average, normalize by $s_x$ and clip the result to $[-1,1]$: 
+\[
+  D_x(u)=\operatorname{clip}_{[-1,1]}
+  \left(
+    \frac{\bar{x}(u,u+W)-\bar{x}(u-W,u)}{s_x}
+  \right).
+\]
+If either window goes outside the workout, we set $D_x(u)=0$.
+
+We pair each speed change with the heart-rate change $L=20$ seconds later. At time $t_i$, we check for a pair starting at $t_i$ and a pair ending at $t_i$:
+\begin{align*}
+  w_i = 1+\max\bigl\{0,\;&D_v(t_i)D_h(t_i+L),\\
+                         &D_v(t_i-L)D_h(t_i)\bigr\}.
+\end{align*}
+When both signals increase or decrease, the pair can increase the weight at either time. In the unweighted version, we set all $w_i=1$.
+
+\paragraph{Interpolation score and GPS extension}
+
+For a segment with endpoints $a$ and $b$, we use linear interpolation in time to estimate speed and heart rate at $t_i$. Let $r_{v,i}$ and $r_{h,i}$ be the differences between the recorded and estimated values in km/h and bpm. 
+
+For the versions with the GPS term, we project the GPS points onto the east--north plane at the first recorded position and interpolate position in that plane in the same way. The position error $\mathbf{r}_{p,i}$ is a vector in meters. The score at point $i$ is 
+\begin{equation}
+  \begin{split}
+    Q_i(a,b) ={}& w_i\left[(r_{v,i}/s_v)^2+(r_{h,i}/s_h)^2\right]\\
+      &+\beta\|\mathbf{r}_{p,i}\|_2^2/s_p^2.
+  \end{split}
+  \label{eq:score}
+\end{equation}
+
+We set $\beta=0$ for the non-GPS variants and $\beta=1$ to turn the GPS term on. The GPS scale is $s_p=10$ meters, so a position error of 10\,m adds 1 to the score regardless of $w_i$. This lets a turn affect which samples are kept even when speed and heart rate don't change much.
+
+\paragraph{Fixed-budget greedy removal}
+
+The cost of a segment is the sum of Equation \eqref{eq:score} over all points in the segment, including samples removed earlier. We give sample $i$ the time weight $d_i=(t_{i+1}-t_{i-1})/2$. We calculate the resulting segment cost as $C(a,b)$. Starting with every sample, the algorithm removes a non-endpoint sample $i$ with the smallest cost change
+\[
+  C(a,b)-C(a,i)-C(i,b),
+\]
+where $a,b$ are its current retained neighbors. The algorithm updates the two neighboring removal candidates and stops at the target count. By expanding the squared interpolation error and precomputing prefix sums of the resulting terms, we can evaluate each segment's cost in constant time. A priority queue stores the candidates for removal. The algorithm overall uses $O(n)$ space and $O(n\log n)$ time. 
+
+\paragraph{Threshold-based retention}
+
+The threshold method makes a single pass through the samples in order of time. For each non-endpoint point $i$, we calculate $Q_i(a,i+1)$ using the last retained sample $a$ and the next original point $i+1$ as the endpoints for interpolation. We keep point $i$ if its score exceeds a constant $\theta$. $\theta$ was calibrated using the aforementioned 768 calibration workouts to target a retention rate. 
+
+\subsection{Algorithm Analysis}
+
+\paragraph{Importance weight preprocessing}
+We compute cumulative integrals for speed and heart rate in $O(n)$ time. Since each endpoint of a window is a fixed offset from another timestamp, we can evaluate the endpoints in increasing order using moving pointers. Each pointer traverses the samples at most once. The number of windows evaluated per point is constant, thus computing all importance weights takes $O(n)$ time and space.
+
+\paragraph{Greedy removal}
+Let $S=\{s_1,\ldots,s_k\}$ be the ordered set of retained indices. We define the reconstruction cost as 
+\[
+  F(S)=\sum_{j=1}^{k-1} C(s_j,s_{j+1}).
+\]
+Removing a point $i$ with retained neighbors $a$ and $b$ replaces two segments with one. Therefore, the change in total reconstruction cost is
+\[
+  F(S\setminus\{i\})-F(S)
+  = C(a,b)-C(a,i)-C(i,b).
+\]
+Thus, only the removal costs of two neighboring points need to be recalculated after each removal. The priority queue allows us to select the point with the smallest change in total cost at each iteration. Since each iteration removes one point, the algorithm ends at exactly the target count.
+
+A naive calculation of $C(a,b)$ would require iterating over all original points between $a$ and $b$. However, the interpolated value of a channel can be expressed as $\hat{x}_i=mt_i+c$ where $m$ is the slope and $c$ is the intercept of the line between retained endpoints:
+\[
+  m=\frac{x_b-x_a}{t_b-t_a}, \qquad c=x_a-mt_a.
+\]
+Expanding the interpolation error squared gives
+\begin{align*}
+  (x_i-mt_i-c)^2
+  ={}& x_i^2+m^2t_i^2+c^2 -2mx_it_i-2cx_i+2mct_i.
+\end{align*}
+Since $m$ and $c$ are constant within a segment, we can precompute prefix sums of the remaining terms. This allows us to calculate the cost of any segment in $O(1)$ time with a precomputation step of $O(n)$ time and space.
+
+There are at most $n-2$ removals as we must retain endpoints, each requiring a constant number of priority queue updates; each update takes $O(\log n)$ time. Including preprocessing, the algorithm takes $O(n\log n)$ time and $O(n)$ space.
+
+\paragraph{Threshold-based retention}
+The threshold retention method evaluates each non-endpoint point one time. Each evaluation requires a constant number of arithmetic operations for a fixed number of channels. With the importance weights precomputed, the algorithm requires $O(n)$ time and $O(n)$ space.
+
+Unlike the greedy method, this method does not reevaluate errors of points we've previously removed. This means that it does not guarantee a particular retained sample count nor a bound on the final reconstruction error.
+
+\subsection{Baseline Methods}
+
+\paragraph{Uniform selection}
+We retain regularly-spaced points at the required retention rate (e.g. every fifth point for a 20\% rate). This provides a comparison to a very basic downsampling approach; uniform downsampling does not use the values of the points at all \cite{10.1145/1869790.1869847}.
+
+\paragraph{Multi-Dimensional Lightweight Temporal Compression}
+Both MD-LTC variants retained points using information from altitude, heart rate, latitude, and longitude \cite{li2018multidimensional}. These methods are error-bounded and the base tolerances are 1 meter for altitude, 1\,bpm for heart rate, and $10^{-5}$ degrees for latitude and longitude. 
+
+In the infinity-norm version, each channel keeps a range of slopes that would be within its error tolerance. Let $\tau_j$ be the time since the last retained point and $\Delta_j^{(c)}$ be the change in channel $c$ over time. Each new point restricts the range of slopes for channel $c$ to its intersection with
+\[
+  \left[
+    \frac{\Delta_j^{(c)}-\varepsilon_c}{\tau_j},
+    \frac{\Delta_j^{(c)}+\varepsilon_c}{\tau_j}
+  \right],
+\]
+where $\varepsilon_c$ is the error tolerance we calibrate to target a specific retention rate. If any channel's range is empty, the algorithm keeps the last sample that satisfies all the slope constraints and starts a new segment. 
+
+The Euclidean variant divides each channel's interpolation error $r^{(c)}$ by its tolerance and requires
+\[
+  \sum_c \left(\frac{r^{(c)}}{\varepsilon_c}\right)^2 \leq 1
+\]
+at every point. This combines the errors across the channels into one constraint.
+
+\paragraph{Per-channel Direct Lightweight Temporal Compression}
+From Klus et al.\ \cite{klus}, we run DLTC separately on altitude, heart rate, latitude, and longitude. Each channel keeps the range of slopes allowed by its error tolerance. If the slope to the current point is outside this range, we retain the preceding sample and start a new segment; similar to MD-LTC. We take the union of the retained indices across the four channels.
+
+All three LTC baselines use these four channels to select points. We also reconstruct speed using the retained indices for evaluation.
+
+
+\begin{table*}[t]
+  \caption{Results at the 20\% retention target on 17,519 FitRec run activities. Response coverage is the fraction of original bouts with valid HR responses recovered with valid reconstructed responses. Response MAE uses each method's own matched bouts with valid responses.}
+  \label{tab:running}
+  \centering
+  \small
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+    \toprule
+    Method & \shortstack{Retained\\(\%)} & \shortstack{GPS MAE\\(m)}
+      & \shortstack{Speed MAE\\(km/h)} & \shortstack{HR MAE\\(bpm)}
+      & \shortstack{Bout overlap\\(\%)} & \shortstack{Response\\coverage (\%)}
+      & \shortstack{Response\\MAE (bpm)} \\
+    \midrule
+    Uniform & 20.00 & 8.77 & 0.473 & 1.28 & 74.60 & 45.02 & 2.45 \\
+    Speed--HR greedy & 20.00 & 19.41 & 0.262 & 0.76 & 85.23 & 73.29 & 1.05 \\
+    Speed--HR greedy (unweighted) & 20.00 & 19.14 & 0.262 & 0.76 & 85.18 & 73.28 & 1.09 \\
+    Speed--HR threshold & 19.97 & 74.67 & 0.335 & 1.47 & 74.33 & 62.47 & 1.00 \\
+    GPS-aware greedy & 20.00 & 3.25 & 0.358 & 1.08 & 79.19 & 55.77 & 1.51 \\
+    GPS-aware threshold & 20.37 & 4.59 & 0.349 & 1.37 & 77.69 & 58.46 & 1.23 \\
+    MD-LTC (Euclidean) & 20.37 & 2.46 & 0.385 & 1.03 & 76.68 & 50.32 & 1.65 \\
+    MD-LTC (infinity norm) & 20.20 & 2.55 & 0.392 & 1.08 & 76.41 & 49.78 & 1.70 \\
+    Per-channel DLTC & 20.22 & 3.74 & 0.418 & 1.25 & 75.38 & 47.65 & 1.92 \\
+    \bottomrule
+  \end{tabular*}
+\end{table*}
+
+\begin{table}[t]
+  \caption{Fixed parameters used in sample selection
+    and evaluation.}
+  \label{tab:parameters}
+  \centering
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    Parameter & Value & Purpose \\
+    \midrule
+    $s_v$ & 3.6 km/h & Speed error scale \\
+    $s_h$ & 10\,bpm & HR error scale \\
+    $s_p$ & 10\,m & GPS error scale \\
+    $W$ & 15 s & Change window length \\
+    $L$ & 20 s & HR response lag \\
+    $v_{\min}$ & 15 km/h & Bout speed cutoff \\
+    $T_{\min}$ & 15 s & Minimum bout duration \\
+    $\beta$ & 0 or 1 & GPS term coefficient \\
+    IoU cutoff & 0.5 & Bout matching \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Calibration and Evaluation}
+
+\paragraph{Parameter selection}
+Table~\ref{tab:parameters} lists the parameters we used in our experiments. The normalization scales allow errors in channels with different units to contribute to the score; for example, a speed error of 3.6 km/h and a heart rate error of 10\,bpm contribute equally to the score before weighting. 
+
+We use the same window length, HR lag, and bout detection criteria across all workouts. These are the same for all retention targets; the thresholds and error tolerances are calibrated for each target.
+
+
+\paragraph{Retention targets}
+
+We tested retention targets of 10\%, 20\%, 40\%, 60\%, and 80\%. We used the same 768 workout entries to calibrate thresholds and error tolerances for the algorithms to target these retention rates. After tuning to find the target settings, we ran the algorithms with these settings on the evaluation set.
+
+At the 20\% target, the multipliers for Euclidean MD-LTC, infinity-norm MD-LTC, and per-channel DLTC were 7.8286, 6.8745, and 12.3377 respectively. The cutoffs for non-GPS and GPS threshold versions were 0.0660 and 0.3497 respectively. We also ran the non-GPS version of our method without importance weighting to measure the effect of weights---discussed below.
+
+\paragraph{Retention and reconstruction}
+We compute retention across all workouts by dividing the total number of kept points by the total number of input samples:
+\[
+  \rho=\frac{\sum_k |S_k|}{\sum_k n_k},
+\]
+where $S_k$ is the set of retained indices and $n_k$ is the number of input points in a workout $k$.
+
+We report mean absolute error (MAE) for speed, heart rate, and GPS, weighting each error by the time represented by its point to account for uneven sampling intervals. For a channel $x$, this is calculated as
+\[
+  \operatorname{MAE}_x=
+  \frac{\sum_k\sum_i d_{k,i}|x_{k,i}-\hat{x}_{k,i}|}
+       {\sum_k\sum_i d_{k,i}},
+\]
+where $x_{k,i}$ and $\hat{x}_{k,i}$ are the original and reconstructed values, respectively, and $d_{k,i}$ is the time represented by sample $i$ in workout $k$. For GPS, we use the Euclidean distance between the original and reconstructed positions.
+
+These errors are pooled across all evaluation workouts, so each workout contributes in proportion to its duration. GPS error is measured in meters, speed error in km/h, and heart rate error in beats per minute (bpm).
+
+\paragraph{Bouts and response}
+
+We define a bout as an interval of at least $T_{\min}$ seconds during which interpolated speed stays at or above $v_{\min}$. We detect these bouts in the original series and the reconstructed series. 
+
+Let $B_k$ and $\hat{B}_k$ be the unions of the bout intervals in the original and reconstructed series of workout $k$, respectively. We measure bout overlap across all workouts as 
+\[
+  J_{\mathrm{bout}}=
+  \frac{\sum_k |B_k\cap\hat{B}_k|}
+       {\sum_k |B_k\cup\hat{B}_k|},
+\]
+where $|\cdot|$ denotes duration.
+
+We match bouts from the original and reconstructed workouts based on how much they overlap in time. For two bouts $A$ and $B$, we calculate their intersection over union (IoU):
+\[
+  \operatorname{IoU}(A,B)=
+  \frac{|A\cap B|}{|A\cup B|}.
+\]
+We match pairs in descending order of IoU and require an IoU of at least 0.5, with each bout only being matched once.
+
+For a bout starting at time $a$, we calculate the heart rate response as the average heart rate over $[a+L,a+L+W]$ minus the average heart rate over $[a-W,a]$:
+\[
+  R(a)=\bar{h}(a+L,a+L+W)-\bar{h}(a-W,a).
+\]
+A response is valid if both windows lie entirely within the workout.
+
+Let $M$ be the set of matched bout pairs with valid heart rate responses and let $N$ be the number of original bouts with valid responses. We calculate response coverage as
+\[
+  \operatorname{Coverage}=\frac{|M|}{N}.
+\]
+
+For these matched bouts, we compute the MAE between the original and reconstructed heart rate responses:
+\[
+  \operatorname{MAE}_{R}=
+  \frac{1}{|M|}
+  \sum_{(A,B)\in M}|R(a_A)-\hat{R}(a_B)|,
+\]
+where $a_A$ and $a_B$ are the start times of the original and reconstructed bouts, respectively. Thus, shifts in bout start times can also affect the response error.
+
+\paragraph{Paired comparisons}
+
+At the 20\% retention target, we calculate 95\% confidence intervals using the delta method and group workouts by athlete to account for multiple workouts from the same athlete. When we compare heart rate response error between two methods, we calculate the error over only the bouts matched in both methods. When reporting the MAE of a method, we use all of its matched bouts.
+
+\section{Results}
+
+\begin{figure*}[t]
+  \centering
+  \begingroup
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \tikzset{
+    workout curve 0/.style={color=blue!72!black,mark=*,solid,line width=0.85pt,mark size=1.7pt},
+    workout curve 1/.style={color=orange!88!black,mark=square*,solid,line width=0.85pt,mark size=1.7pt},
+    workout curve 2/.style={color=red!75!black,mark=triangle*,dashed,line width=0.85pt,mark size=1.7pt},
+    workout curve 3/.style={color=green!52!black,mark=diamond*,solid,line width=0.85pt,mark size=1.7pt},
+    workout curve 4/.style={color=violet!87!black,mark=pentagon*,dashed,line width=0.85pt,mark size=1.7pt},
+    workout curve 5/.style={color=brown!87!black,mark=o,solid,line width=0.85pt,mark size=1.7pt},
+    workout curve 6/.style={color=magenta!65!black,mark=square,densely dotted,line width=0.85pt,mark size=1.7pt},
+    workout curve 7/.style={color=black!57,mark=triangle,dashdotted,line width=0.85pt,mark size=1.7pt}
+  }
+  \begin{tabular}{llll}
+    \workoutlegend{0}Uniform &
+    \workoutlegend{1}Speed--HR greedy &
+    \workoutlegend{2}Speed--HR threshold &
+    \workoutlegend{3}GPS-aware greedy \\
+    \workoutlegend{4}GPS-aware threshold &
+    \workoutlegend{5}MD-LTC (Euclidean) &
+    \workoutlegend{6}MD-LTC (infinity norm) &
+    \workoutlegend{7}Per-channel DLTC \\
+  \end{tabular}\par\vspace{4pt}
+  \begin{tikzpicture}
+    \begin{groupplot}[
+      group style={group size=3 by 1,horizontal sep=0.60cm},
+      width=0.351\textwidth,height=4.65cm,xmin=7,xmax=83,
+      xtick={10,20,40,60,80},xlabel={Achieved retention (\%)},
+      grid=major,major grid style={draw=black!13},
+      tick label style={font=\scriptsize},label style={font=\footnotesize},
+      scaled ticks=false
+    ]
+      \nextgroupplot[title={(a) Bout overlap (\%)},title style={font=\footnotesize},ymin=54,ymax=101,ytick={60,70,80,90,100}]
+      \addplot[workout curve 0] coordinates {(10.00528,63.86721) (20.00317,74.59664) (40.00374,84.94364) (59.99748,90.62482) (79.99866,94.88615)};
+      \addplot[workout curve 1] coordinates {(10.00528,75.02257) (20.00317,85.23338) (40.00374,93.35765) (59.99748,97.09217) (79.99866,99.10213)};
+      \addplot[workout curve 2] coordinates {(10.05755,57.58929) (19.96952,74.32795) (40.19395,91.23231) (60.00168,97.54583) (79.87800,99.28487)};
+      \addplot[workout curve 3] coordinates {(10.00528,66.72014) (20.00317,79.19320) (40.00374,90.52232) (59.99748,95.76181) (79.99866,98.63691)};
+      \addplot[workout curve 4] coordinates {(10.31521,63.16447) (20.37225,77.68530) (40.57308,91.40914) (60.65937,97.24138) (80.38400,99.36131)};
+      \addplot[workout curve 5] coordinates {(10.15545,64.94155) (20.36666,76.68248) (40.48084,88.28682) (60.65684,94.30792) (80.51610,98.03622)};
+      \addplot[workout curve 6] coordinates {(10.21247,64.98152) (20.20317,76.40904) (40.56001,88.30698) (60.70181,94.24091) (80.48638,98.01256)};
+      \addplot[workout curve 7] coordinates {(10.35937,63.09294) (20.21749,75.37515) (40.42722,87.19698) (60.68404,93.62142) (79.82494,97.67662)};
+
+      \nextgroupplot[title={(b) Matched HR-response MAE (bpm)},title style={font=\footnotesize},ymin=0,ymax=4.85,ytick={0,1,2,3,4}]
+      \addplot[workout curve 0] coordinates {(10.00528,4.64322) (20.00317,2.44903) (40.00374,1.15922) (59.99748,0.72202) (79.99866,0.41849)};
+      \addplot[workout curve 1] coordinates {(10.00528,2.04256) (20.00317,1.05281) (40.00374,0.49451) (59.99748,0.23456) (79.99866,0.06726)};
+      \addplot[workout curve 2] coordinates {(10.05755,1.82935) (19.96952,1.00345) (40.19395,0.42287) (60.00168,0.17393) (79.87800,0.03827)};
+      \addplot[workout curve 3] coordinates {(10.00528,3.13873) (20.00317,1.51183) (40.00374,0.66778) (59.99748,0.33594) (79.99866,0.11820)};
+      \addplot[workout curve 4] coordinates {(10.31521,2.23607) (20.37225,1.22687) (40.57308,0.48133) (60.65937,0.20603) (80.38400,0.06144)};
+      \addplot[workout curve 5] coordinates {(10.15545,3.19396) (20.36666,1.64774) (40.48084,0.70118) (60.65684,0.30565) (80.51610,0.09862)};
+      \addplot[workout curve 6] coordinates {(10.21247,3.23590) (20.20317,1.69926) (40.56001,0.72801) (60.70181,0.30726) (80.48638,0.10592)};
+      \addplot[workout curve 7] coordinates {(10.35937,3.89211) (20.21749,1.92458) (40.42722,0.81179) (60.68404,0.37338) (79.82494,0.13994)};
+
+      \nextgroupplot[title={(c) GPS MAE (m)},title style={font=\footnotesize},ymode=log,ymin=0.045,ymax=320,ytick={0.1,1,10,100}]
+      \addplot[workout curve 0] coordinates {(10.00528,22.98903) (20.00317,8.76721) (40.00374,3.00451) (59.99748,1.55524) (79.99866,0.68342)};
+      \addplot[workout curve 1] coordinates {(10.00528,63.46350) (20.00317,19.40578) (40.00374,5.50412) (59.99748,2.04171) (79.99866,0.60091)};
+      \addplot[workout curve 2] coordinates {(10.05755,238.11331) (19.96952,74.67427) (40.19395,10.93278) (60.00168,1.74476) (79.87800,0.46405)};
+      \addplot[workout curve 3] coordinates {(10.00528,9.05499) (20.00317,3.25120) (40.00374,1.06762) (59.99748,0.42646) (79.99866,0.13012)};
+      \addplot[workout curve 4] coordinates {(10.31521,15.99196) (20.37225,4.59363) (40.57308,0.99131) (60.65937,0.27972) (80.38400,0.06543)};
+      \addplot[workout curve 5] coordinates {(10.15545,7.47726) (20.36666,2.46268) (40.48084,0.69047) (60.65684,0.22832) (80.51610,0.05697)};
+      \addplot[workout curve 6] coordinates {(10.21247,7.53706) (20.20317,2.55203) (40.56001,0.70719) (60.70181,0.23726) (80.48638,0.06009)};
+      \addplot[workout curve 7] coordinates {(10.35937,12.31812) (20.21749,3.74191) (40.42722,0.97184) (60.68404,0.31815) (79.82494,0.08128)};
+    \end{groupplot}
+  \end{tikzpicture}
+  \endgroup
+  \caption{Bout overlap, heart-rate response MAE, and GPS MAE at each retention target, plotted against achieved retention. GPS-MAE is plotted on a logarithmic scale.}
+  \Description{Bout overlap increases and both errors decrease as retention increases. Speed--HR greedy has the highest bout overlap through 40\% retention. Euclidean MD-LTC has the lowest GPS MAE at every retention rate.}
+  \label{fig:retention}
+\end{figure*}
+
+\subsection{Results Near 20\% Retention}
+
+Table~\ref{tab:running} compares the methods at the 20\% retention target. Actual retention was between 19.97\% and 20.37\%. Speed--HR greedy had the highest bout overlap at 85.23\% and HR-response coverage at 73.29\%. Uniform downsampling had 74.60\% overlap and 45.02\% coverage at the same retention rate.
+
+Compared to Euclidean MD-LTC, speed--HR greedy improved bout overlap by 8.55 percentage points (with 95\% confidence interval of 6.83 to 10.27) and coverage by 22.96 percentage points (with 95\% CI 19.07 to 26.86). On the 11,980 bouts matched by both methods, greedy had an HR-response MAE 0.55\,bpm lower than MD-LTC (with 95\% CI 0.41 to 0.70). Greedy also had lower reconstruction errors for speed and heart rate across the workouts. GPS MAE was considerably higher for greedy at 19.41\,m compared to 2.46\,m for Euclidean MD-LTC.
+
+Speed--HR threshold had the lowest HR-response MAE on its bouts with 1.00\,bpm and a coverage of 62.47\%. Greedy recovered more HR responses with 73.29\% and an MAE of 1.05\,bpm. Threshold had a bout overlap of 74.33\% and the highest GPS MAE of 74.67\,m.
+
+\subsection{Effect of Adding GPS}
+
+With the addition of the GPS term to the greedy method, we see the MAE drop from 19.41 to 3.25\,m at the same sample count, an 83\% reduction. Bout overlap, however, decreased from 85.23\% to 79.19\%, and HR-response coverage decreased from 73.29\% to 55.77\%. Compared to Euclidean MD-LTC, GPS-aware greedy had 2.51 percentage points higher bout overlap (95\% CI 1.17 to 3.86) and 0.79\,m higher GPS MAE (95\% CI 0.58 to 1.00). The difference in HR response MAE on bouts matched by both methods was $-0.11$\,bpm (95\% CI $-0.25$ to $0.02$).
+
+Adding the GPS term to the threshold version reduced GPS MAE from 74.67 to 4.59\,m and improved bout overlap from 74.33\% to 77.69\%. HR-response coverage decreased from 62.47\% to 58.46\% and retention increased from 19.97\% to 20.37\%. 
+
+Of the two methods that are GPS-aware, greedy had lower GPS error and higher bout overlap. Threshold had higher HR-response coverage and lower response MAE on its matched bouts.
+
+\subsection{Effect of Importance Weighting}
+
+At 20\% retention, the weighted and unweighted versions of greedy had similar bout overlap (85.23\% and 85.18\% respectively) and HR-response coverage (about 73.3\%) with the 95\% confidence interval for the difference including zero.
+
+On the 20,460 bouts matched by both versions, importance weighting reduced HR-response MAE by 0.042\,bpm (95\% CI 0.028 to 0.055) and increased GPS MAE by 0.27\,m. Even without importance weighting, greedy achieved considerably higher bout overlap than the LTC baselines.
+
+\subsection{Performance Across Retention Targets}
+
+Figure \ref{fig:retention} shows the results across all five retention targets. Speed--HR greedy had the highest bout overlap at 10\%, 20\%, and 40\% retention. At 10\%, it achieved 75.02\% overlap, compared to 66.72\% for GPS-aware greedy and 64.94\% for Euclidean MD-LTC. Adding the GPS term reduced greedy's GPS MAE from 63.46 to 9.05\,m.
+
+At 40\% retention, GPS-aware threshold achieved 91.41\% overlap with a GPS MAE of 0.99\,m. Speed--HR greedy achieved 93.36\% overlap with a GPS MAE of 5.50\,m. At the 60\% and 80\% targets, all four proposed methods achieved over 95\% bout overlap.
+
+Euclidean MD-LTC had the lowest GPS MAE at every retention target. Speed--HR threshold had the lowest HR-response MAE on its matched bouts at every retention target. At 10\% retention, it had the lowest bout overlap at 57.59\% and recovered HR responses for only 41.10\% of bouts. 
+
+\section{Discussion}
+
+Non-GPS greedy performed the best in terms of bout overlap at lower retention targets and removing the importance weights had very little effect on bout overlap at 20\% retention. The weights did improve HR-response MAE slightly. Since we used the same point target and removal process in both runs, we can attribute this improvement to the weights.
+
+The relatively small effect of importance weighting suggests that unweighted speed and heart rate interpolation errors already capture most of the information needed to recover bouts.
+
+Adding the GPS term to the greedy method substantially reduced position error but reduced bout overlap. At 20\% retention, GPS-aware greedy achieved higher bout overlap than Euclidean MD-LTC with a small increase in GPS MAE. This is most likely because speed and heart rate can remain constant even through a turn, so including position error when scoring a point helps preserve these turn points.
+
+HR-response MAE depends on which bouts each method recovers. A method may achieve a low error while recovering fewer overall bouts. At 20\% retention, non-GPS greedy recovered more HR responses than Euclidean MD-LTC and achieved lower response MAE on the bouts matched by both.
+
+The greedy method performed better than the threshold selection in terms of bout overlap at lower retention targets. Unlike threshold selection, greedy removal accounts for the error introduced at previously removed points. This may explain why greedy removal performs better with lower retention rates. At higher retention rates, the threshold methods achieved similar or higher bout overlap while having lower time complexity.
+
+\subsection{Limitations}
+
+We evaluated running workouts from the dataset that met our data quality criteria; filtering these workouts could have introduced a bias toward certain recording devices.
+
+We used the same speed cutoff, minimum bout duration, and HR lag for every athlete. These parameters do not account for differences in fitness level, terrain, or individual heart rate response. We did not evaluate the sensitivity of our results to changes in these parameters.
+
+The LTC baselines use altitude, heart rate, latitude, and longitude to select samples. Our methods use speed and heart rate and GPS with two of the versions. Since both the input channels and algorithms for selection differ, we cannot determine how much each contributes to the difference in performance.
+
+The importance score and HR-response metric use the same window length and time lag. The score does not directly optimize the bout or response metrics, but the shared parameters may favor our weighting approach in the way we evaluated the methods.
+
+We measure compression in terms of the number of retained samples rather than the size of the encoded representation. Therefore, our results compare sample reduction and reconstruction quality, not storage size directly.
+
+\subsection{Future Work}
+
+One direction for future work is to compare the methods using the same input channels for sample selection. Running the LTC baselines on speed and heart rate, both with and without GPS, would help us determine how much of the difference in performance is due to the channel selection rather than the algorithm.
+
+We could also evaluate different definitions of bouts and heart rate responses. Rather than using the same parameters for every athlete, we could determine them relative to the athlete or to the activity itself. Testing different window lengths and HR lags against the importance score and evaluation metrics would help determine how sensitive our algorithm is to these parameters.
+
+Additionally, we could introduce a coefficient controlling the strength of the lagged importance weights. Given the small improvement with the current weights, it would be interesting to determine whether stronger weighting improves bout preservation without increasing error elsewhere in the activity.
+
+Finally, our greedy method runs in $O(n\log n)$ time, but it does not guarantee a globally optimal selection of samples. Future work could use dynamic programming to find an optimal subset under the same cost function defined in this project and compare its performance with greedy removal.
+
+\section{Conclusion}
+
+We developed and evaluated greedy and threshold-based methods for compression on 17,519 running workouts from FitRec. Non-GPS greedy achieved the highest bout overlap at 10\%, 20\%, and 40\% retention targets. At 20\% retention, it recovered HR responses better than any baseline and achieved lower HR-response MAE than Euclidean MD-LTC on bouts matched in both. Importance weighting reduced HR-response error even more, although the improvement was small.
+
+Including the GPS term in the greedy method reduced GPS MAE from 19.41 to 3.25\,m at 20\% retention; with bout overlap decreasing from 85.23\% to 79.19\%. These results demonstrate that the score used to select points can be adjusted depending on the features of the activity we want to preserve.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{citations}
+
+
+
+\end{document}
